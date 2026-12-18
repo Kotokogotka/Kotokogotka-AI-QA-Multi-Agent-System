@@ -1,10 +1,15 @@
-from fastapi import FastAPI
+import uuid
+from fastapi import FastAPI, status
 from pydantic import BaseModel
-
-class BaseModel
 
 app = FastAPI()
 
+class AgentTask(BaseModel):
+    task: str
+    priority: str
+
+# Хранилище задач, живет пока жив процес
+tasks = {}
 
 @app.get("/")
 def root():
@@ -13,17 +18,23 @@ def root():
         "status": "ok"
     }  
 
-@app.get("/<agent>/status")
+@app.get("/{agent}/status")
 def agent_status(agent: str):
     return {
         "agent": agent,
         "status": "ready"
     }
 
-@app.post("/<agent>/tasks")
-def agent_tasks(agent: str, **kwargs):
-    return {
-    "received": True,
-    "task": "Check payment",
-    "priority": "high"
-}
+@app.post("/{agent}/tasks", status_code=status.HTTP_202_ACCEPTED)
+def create_task(agent: str, data: AgentTask):
+    task_id = str(uuid.uuid4())
+    tasks[task_id] = {
+        "task_id": task_id,
+        "agent": agent,
+        "task": data.task,
+        "priority": data.priority,
+        "status": "pending",
+    }
+    return {"task_id": task_id, "status": "pending"}
+
+

@@ -1,1 +1,1 @@
-# Kotokogotka-AI-QA-Multi-Agent-System
+# AI-QA-Multi-Agent-System
